@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-labelledby="title">
+  <title>Portada no disponible</title>
+  <rect width="300" height="450" fill="#e9ecef"/>
+  <rect x="18" y="18" width="264" height="414" rx="6" fill="none" stroke="#ced4da" stroke-width="2"/>
+  <g transform="translate(90 150)" fill="none" stroke="#adb5bd" stroke-width="6" stroke-linejoin="round">
+    <path d="M6 14c18-10 38-10 54 4v84c-16-14-36-14-54-4Z"/>
+    <path d="M114 14c-18-10-38-10-54 4v84c16-14 36-14 54-4Z"/>
+  </g>
+  <text x="150" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#6c757d">Portada no disponible</text>
+</svg>

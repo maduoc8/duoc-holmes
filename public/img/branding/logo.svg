@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="title">
+  <title>Duoc Holmes</title>
+  <circle cx="20" cy="20" r="18" fill="#212529"/>
+  <path d="M8.5 12.5c3.5-1.6 7.2-1.4 10.5 0.9v14.2c-3.3-2.3-7-2.5-10.5-0.9Z" fill="#ffc107"/>
+  <path d="M31.5 12.5c-3.5-1.6-7.2-1.4-10.5 0.9v14.2c3.3-2.3 7-2.5 10.5-0.9Z" fill="#ffc107"/>
+  <circle cx="24.5" cy="22.5" r="5" fill="#212529" stroke="#ffffff" stroke-width="2"/>
+  <path d="M28.2 26.2l4.3 4.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
