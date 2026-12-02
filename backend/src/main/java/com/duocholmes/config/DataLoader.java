@@ -12,16 +12,20 @@ import com.duocholmes.repository.BlogRepository;
 import com.duocholmes.repository.CategoriaRepository;
 import com.duocholmes.repository.ComunaRepository;
 import com.duocholmes.repository.IdiomaRepository;
+import com.duocholmes.repository.ImagenLibroRepository;
 import com.duocholmes.repository.LibroRepository;
 import com.duocholmes.repository.PaisRepository;
 import com.duocholmes.repository.UsuarioRepository;
+import com.duocholmes.service.LibroService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -84,6 +88,30 @@ public class DataLoader {
 			usuarios.save(usuario("19776557", "Tomás", "Espinoza Reyes", "tomas.espinoza@duoc.cl", "cliente",
 					comuna(comunas, "Puente Alto", "Metropolitana de Santiago"), "Av. Concha y Toro 1890", LocalDate.of(1997, 9, 23),
 					LocalDateTime.of(2024, 11, 5, 0, 0), LocalDateTime.of(2026, 9, 3, 22, 18), clave));
+		};
+	}
+
+	/**
+	 * Carga las portadas de los libros de ejemplo desde src/main/resources/portadas/{codigo}.jpg
+	 * usando el mismo servicio que el endpoint POST /api/libros/{id}/imagen.
+	 * Solo corre si la tabla imagenes_libro está vacía, para no pisar portadas cambiadas o quitadas desde el admin.
+	 */
+	@Bean
+	@Order(3)
+	CommandLineRunner cargarPortadasDeEjemplo(LibroRepository libros, ImagenLibroRepository imagenes, LibroService libroService) {
+		return args -> {
+			if (imagenes.count() > 0) {
+				return;
+			}
+			for (Libro libro : libros.findAll()) {
+				ClassPathResource recurso = new ClassPathResource("portadas/" + libro.getCodigo() + ".jpg");
+				if (libro.getImagen() != null || !recurso.exists()) {
+					continue;
+				}
+				try (InputStream entrada = recurso.getInputStream()) {
+					libroService.guardarImagen(libro.getId(), entrada.readAllBytes(), "image/jpeg");
+				}
+			}
 		};
 	}
 
