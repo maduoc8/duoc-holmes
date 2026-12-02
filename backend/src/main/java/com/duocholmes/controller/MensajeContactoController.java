@@ -28,9 +28,25 @@ public class MensajeContactoController {
 		return MotivoContacto.TODOS;
 	}
 
+	@GetMapping("/{id}")
+	public MensajeContacto obtener(@PathVariable Long id) {
+		return mensajeService.buscarPorId(id);
+	}
+
 	@PostMapping
 	public ResponseEntity<MensajeContacto> crear(@Valid @RequestBody MensajeContacto mensaje) {
 		MensajeContacto creado = mensajeService.crear(mensaje);
 		return ResponseEntity.created(URI.create("/api/mensajes/" + creado.getId())).body(creado);
+	}
+
+	@PutMapping("/{id}")
+	public MensajeContacto actualizar(@PathVariable Long id, @Valid @RequestBody MensajeContacto mensaje) {
+		return mensajeService.actualizar(id, mensaje);
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+		mensajeService.eliminar(id);
+		return ResponseEntity.noContent().build();
 	}
 }

@@ -38,4 +38,10 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
 	boolean existsByCodigoIgnoreCase(String codigo);
 
 	boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
+
+	boolean existsByCategoriaId(Long categoriaId);
+
+	boolean existsByPaisId(Long paisId);
+
+	boolean existsByIdiomaId(Long idiomaId);
 }

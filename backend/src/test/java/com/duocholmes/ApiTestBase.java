@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -112,6 +113,13 @@ abstract class ApiTestBase {
 	protected long crearUsuario(String correo, String contrasena) throws Exception {
 		return idDe(postJson("/api/usuarios", usuarioJson(nuevoRun(), correo, contrasena, "cliente", primeraComuna()))
 				.andExpect(status().isCreated()).andReturn());
+	}
+
+	protected static long idCreado(ResultActions resultado, String ruta) throws Exception {
+		MvcResult respuesta = resultado.andExpect(status().isCreated()).andReturn();
+		long id = idDe(respuesta);
+		assertEquals(ruta + "/" + id, respuesta.getResponse().getHeader("Location"));
+		return id;
 	}
 
 	protected static long idDe(MvcResult resultado) throws Exception {

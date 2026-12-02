@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 public interface SuscripcionRepository extends JpaRepository<Suscripcion, Long> {
 
 	boolean existsByCorreoIgnoreCase(String correo);
+
+	boolean existsByCorreoIgnoreCaseAndIdNot(String correo, Long id);
 }

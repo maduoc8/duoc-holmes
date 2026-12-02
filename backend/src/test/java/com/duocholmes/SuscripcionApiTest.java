@@ -44,4 +44,40 @@ class SuscripcionApiTest extends ApiTestBase {
 		postJson("/api/suscripciones", suscripcionJson(""))
 				.andExpect(status().isBadRequest());
 	}
+
+	@Test
+	void obtenerActualizarYEliminarSuscripcion() throws Exception {
+		long id = idCreado(postJson("/api/suscripciones", suscripcionJson(nuevoCorreo())), "/api/suscripciones");
+		String nuevo = nuevoCorreo();
+
+		putJson("/api/suscripciones/" + id, suscripcionJson(nuevo.toUpperCase()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value((int) id))
+				.andExpect(jsonPath("$.correo").value(nuevo))
+				.andExpect(jsonPath("$.fechaSuscripcion").exists());
+		get("/api/suscripciones/" + id)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.correo").value(nuevo));
+
+		delete("/api/suscripciones/" + id).andExpect(status().isNoContent());
+		get("/api/suscripciones/" + id).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void actualizarSuscripcion_conCorreoDeOtra_devuelve409() throws Exception {
+		String correo = nuevoCorreo();
+		postJson("/api/suscripciones", suscripcionJson(correo)).andExpect(status().isCreated());
+		long id = idDe(postJson("/api/suscripciones", suscripcionJson(nuevoCorreo())).andReturn());
+
+		putJson("/api/suscripciones/" + id, suscripcionJson(correo.toUpperCase()))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.mensaje").value(containsString("ya está suscrito")));
+	}
+
+	@Test
+	void suscripcionInexistente_devuelve404() throws Exception {
+		get("/api/suscripciones/999999").andExpect(status().isNotFound());
+		putJson("/api/suscripciones/999999", suscripcionJson(nuevoCorreo())).andExpect(status().isNotFound());
+		delete("/api/suscripciones/999999").andExpect(status().isNotFound());
+	}
 }

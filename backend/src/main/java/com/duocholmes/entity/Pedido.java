@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +19,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class Pedido {
+
+	public static final String PAGADO = "pagado";
+	public static final String ANULADO = "anulado";
+	public static final String ESTADOS = "pagado|enviado|entregado|anulado";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,6 +44,16 @@ public class Pedido {
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal total;
 
+	@ColumnDefault("'pagado'")
+	@Column(nullable = false, length = 20)
+	private String estado = PAGADO;
+
+	@Column(length = 300)
+	private String direccionDespacho;
+
+	@Column(length = 15)
+	private String telefonoContacto;
+
 	@OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	@OrderBy("id")
 	private List<DetallePedido> detalles = new ArrayList<>();
@@ -46,5 +61,9 @@ public class Pedido {
 	public void agregarDetalle(DetallePedido detalle) {
 		detalle.setPedido(this);
 		detalles.add(detalle);
+	}
+
+	public boolean estaAnulado() {
+		return ANULADO.equals(estado);
 	}
 }

@@ -1,5 +1,6 @@
 package com.duocholmes.controller;
 
+import com.duocholmes.dto.PedidoActualizacionRequest;
 import com.duocholmes.dto.PedidoRequest;
 import com.duocholmes.entity.Pedido;
 import com.duocholmes.service.PedidoService;
@@ -32,5 +33,16 @@ public class PedidoController {
 	public ResponseEntity<Pedido> crear(@Valid @RequestBody PedidoRequest solicitud) {
 		Pedido creado = pedidoService.crear(solicitud);
 		return ResponseEntity.created(URI.create("/api/pedidos/" + creado.getId())).body(creado);
+	}
+
+	@PutMapping("/{id}")
+	public Pedido actualizar(@PathVariable Long id, @Valid @RequestBody PedidoActualizacionRequest solicitud) {
+		return pedidoService.actualizar(id, solicitud);
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+		pedidoService.eliminar(id);
+		return ResponseEntity.noContent().build();
 	}
 }

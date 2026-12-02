@@ -2,6 +2,7 @@ package com.duocholmes.service;
 
 import com.duocholmes.entity.Suscripcion;
 import com.duocholmes.exception.ConflictoException;
+import com.duocholmes.exception.RecursoNoEncontradoException;
 import com.duocholmes.repository.SuscripcionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -22,6 +23,12 @@ public class SuscripcionService {
 		return suscripcionRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
 	}
 
+	@Transactional(readOnly = true)
+	public Suscripcion buscarPorId(Long id) {
+		return suscripcionRepository.findById(id)
+				.orElseThrow(() -> new RecursoNoEncontradoException("Suscripción", id));
+	}
+
 	@Transactional
 	public Suscripcion suscribir(Suscripcion suscripcion) {
 		suscripcion.setId(null);
@@ -31,5 +38,21 @@ public class SuscripcionService {
 		}
 		suscripcion.setFechaSuscripcion(LocalDateTime.now());
 		return suscripcionRepository.save(suscripcion);
+	}
+
+	@Transactional
+	public Suscripcion actualizar(Long id, Suscripcion datos) {
+		Suscripcion existente = buscarPorId(id);
+		String correo = datos.getCorreo().trim().toLowerCase();
+		if (suscripcionRepository.existsByCorreoIgnoreCaseAndIdNot(correo, id)) {
+			throw new ConflictoException("El correo " + correo + " ya está suscrito");
+		}
+		existente.setCorreo(correo);
+		return suscripcionRepository.save(existente);
+	}
+
+	@Transactional
+	public void eliminar(Long id) {
+		suscripcionRepository.delete(buscarPorId(id));
 	}
 }

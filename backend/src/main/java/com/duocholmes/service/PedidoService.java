@@ -1,6 +1,7 @@
 package com.duocholmes.service;
 
 import com.duocholmes.config.TiendaProperties;
+import com.duocholmes.dto.PedidoActualizacionRequest;
 import com.duocholmes.dto.PedidoRequest;
 import com.duocholmes.entity.DetallePedido;
 import com.duocholmes.entity.Libro;
@@ -58,6 +59,9 @@ public class PedidoService {
 		Pedido pedido = new Pedido();
 		pedido.setUsuario(usuario);
 		pedido.setFecha(LocalDateTime.now());
+		pedido.setEstado(Pedido.PAGADO);
+		pedido.setDireccionDespacho(usuario.getDireccion());
+		pedido.setTelefonoContacto(usuario.getTelefono());
 		BigDecimal subtotal = BigDecimal.ZERO;
 
 		for (Map.Entry<Long, Integer> linea : cantidades.entrySet()) {
@@ -89,5 +93,37 @@ public class PedidoService {
 		pedido.setDespacho(despacho);
 		pedido.setTotal(subtotal.add(despacho));
 		return pedidoRepository.save(pedido);
+	}
+
+	@Transactional
+	public Pedido actualizar(Long id, PedidoActualizacionRequest datos) {
+		Pedido pedido = buscarPorId(id);
+		if (pedido.estaAnulado()) {
+			throw new ConflictoException("El pedido " + id + " está anulado y ya no se puede modificar");
+		}
+		if (Pedido.ANULADO.equals(datos.estado())) {
+			devolverStock(pedido);
+		}
+		pedido.setEstado(datos.estado());
+		pedido.setDireccionDespacho(datos.direccionDespacho().trim());
+		pedido.setTelefonoContacto(datos.telefonoContacto() == null || datos.telefonoContacto().isBlank()
+				? null : datos.telefonoContacto().trim());
+		return pedidoRepository.save(pedido);
+	}
+
+	@Transactional
+	public void eliminar(Long id) {
+		Pedido pedido = buscarPorId(id);
+		if (!pedido.estaAnulado()) {
+			devolverStock(pedido);
+		}
+		pedidoRepository.delete(pedido);
+	}
+
+	private static void devolverStock(Pedido pedido) {
+		for (DetallePedido detalle : pedido.getDetalles()) {
+			Libro libro = detalle.getLibro();
+			libro.setStock(libro.getStock() + detalle.getCantidad());
+		}
 	}
 }
